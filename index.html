@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AZ-104 Lerntrainer</title>
+<meta name="claude:search" content="Lernseite für die Microsoft-Prüfung AZ-104 (Azure Administrator) mit deutschem Fragenkatalog, Erklärungen für Einsteiger und Fallstudien. Drei Modi: alle Fragen zufällig, Wissenstest mit Serien bis drei richtige Antworten und eine Prüfungssimulation mit 50 Fragen und 100-Minuten-Timer. Getrennter Lernfortschritt pro Konto und Anzeige der Prüfungsreife.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, konzentriert, wie ein gutes Prüfungsheft
+   IDEA: Prüfungsbogen mit Markierungsfeld – jede Frage ein Blatt
+   PICTURE: großer Fortschrittszähler im Mint-Feld (Serien 0–3, Prüfungsreife)
+   COLOUR+TYPE: Schwarz/Weiß plus Mint #b8f5d0; Space Grotesk 700 + Inter
+   LAYOUT: Kopfzeile, Arbeitsfläche max. 860px, Antworten als große Tasten */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#5b5b5b,#a3a3a3);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f5f5f4,#161616);--mint:#b8f5d0;--mintink:light-dark(#0b0b0b,#b8f5d0);--ok:light-dark(#0f7a3d,#6fe3a0);--bad:light-dark(#b3261e,#ff8a80);--okbg:light-dark(#e6fbef,#10291b);--badbg:light-dark(#fdecea,#2c1313);--warn:light-dark(#8a5a00,#ffcf70);--warnbg:light-dark(#fff4dc,#2a2110)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 16px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #34c77b;outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button.mint{background:var(--mint);color:#0b0b0b;border-color:var(--mint);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(4vw,14px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.brand{font:700 20px "Space Grotesk",sans-serif;margin-right:auto;display:flex;align-items:center;gap:10px}
+.brand i{width:14px;height:14px;background:var(--mint);border-radius:3px;display:inline-block}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav button{border:0;padding:8px 12px}.nav button.on{background:var(--soft);font-weight:600}
+.who{font-size:14px;color:var(--mut)}
+main,.view{max-width:900px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 80px}
+.sync{font-size:13px;color:var(--mut)}
+</style>
+<header class="top hide" id="top">
+  <div class="brand"><i></i>AZ-104 Lerntrainer</div>
+  <nav class="nav" id="nav">
+    <button data-v="home">Übersicht</button><button data-v="learn">Lernen</button><button data-v="test">Teste dein Wissen</button><button data-v="exam">Prüfung</button><button data-v="cases">Fallstudien</button><button data-v="info">Infos</button>
+  </nav>
+  <span class="who"><span id="whoName"></span> · <a href="#" id="logout" style="color:inherit">Abmelden</a></span>
+</header>
+
+<style>
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.login .side{background:var(--mint);color:#0b0b0b;padding:clamp(28px,6vw,80px);display:flex;flex-direction:column;justify-content:flex-end}
+.login .side b{font:700 clamp(64px,12vw,150px)/.9 "Space Grotesk",sans-serif;letter-spacing:-.03em}
+.login .side p{max-width:34ch;font-size:17px}
+.login form{padding:clamp(28px,6vw,80px);display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:460px}
+.err{color:var(--bad);min-height:1.5em;font-size:14px}
+@media(max-width:700px){.login{grid-template-columns:1fr}.login .side{min-height:38vh}}
+</style>
+<section class="login" id="login">
+  <div class="side"><b>AZ‑104</b><p>Azure Administrator – deutscher Fragenkatalog mit Erklärungen, Wissenstest und Prüfungssimulation.</p></div>
+  <form id="lf" autocomplete="on">
+    <h1>Anmelden</h1>
+    <label>Benutzername<input id="lu" autocomplete="username" required></label>
+    <label>Passwort<input id="lp" type="password" autocomplete="current-password" required></label>
+    <button class="pri" type="submit">Weiter</button>
+    <div class="err" id="lerr"></div>
+    <p class="sync" id="loadState">Fragen werden geladen …</p>
+  </form>
+</section>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:24px}
+.hero .big{background:var(--mint);color:#0b0b0b;padding:28px}
+.hero .big .n{font:700 clamp(56px,9vw,96px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em}
+.hero .big .l{font-weight:600}
+.hero .det{padding:24px 28px;display:grid;gap:14px;align-content:center}
+.meter{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.chk{display:flex;gap:10px;align-items:flex-start}.chk b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px;border:2px solid var(--line)}
+.chk.y b{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.mode{border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px;text-align:left;min-height:150px}
+.mode h3{font-size:20px;margin:0}.mode p{margin:0;color:var(--mut);font-size:14px;flex:1}
+table.hist{width:100%;border-collapse:collapse;font-size:15px}
+table.hist td,table.hist th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+table.hist .r{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.pill.y{background:var(--okbg);color:var(--ok)}.pill.n{background:var(--badbg);color:var(--bad)}
+.opt{display:flex;gap:10px;align-items:center;font-size:15px;margin:12px 0}
+.opt input{width:22px;height:22px;min-height:0}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+</style>
+<section id="v-home" class="view hide"></section>
+
+<style>
+.qhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px;font-size:14px;color:var(--mut)}
+.qhead .sp{margin-left:auto}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:12px;color:var(--mut)}
+.tag.fix{border-color:var(--warn);color:var(--warn);background:var(--warnbg)}
+.stem{white-space:pre-line;font-size:16.5px;margin-bottom:18px;overflow-wrap:anywhere}
+.stem img,.sol img,.case img{display:block;max-width:100%;height:auto;margin:10px 0;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:zoom-in}
+.opts{display:grid;gap:10px;margin:0 0 18px;padding:0;list-style:none}
+.opts button{width:100%;text-align:left;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;white-space:pre-line;border-radius:12px}
+.opts button .k{flex:none;width:28px;height:28px;border-radius:7px;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:14px}
+.opts button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.opts button.sel .k{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opts button.right{border-color:var(--ok);background:var(--okbg)}.opts button.right .k{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.opts button.wrong{border-color:var(--bad);background:var(--badbg)}.opts button.wrong .k{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{border-radius:12px;padding:16px 18px;margin:18px 0;border:1px solid var(--line)}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}.fb.no{background:var(--badbg);border-color:var(--bad)}
+.fb h3{font-size:20px;margin-bottom:6px}
+.fb .x{white-space:pre-line}
+.fixn{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:14px}
+.sol{white-space:pre-line;background:var(--soft);border-radius:12px;padding:14px 16px;margin:14px 0}
+.en{border-left:3px solid var(--mint);padding:4px 0 4px 14px;margin:0 0 18px;color:var(--mut);white-space:pre-line;font-size:15px}
+.en ol{margin:8px 0 0;padding-left:22px}
+.dots{display:inline-flex;gap:4px;vertical-align:middle}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}.dots i.f{background:var(--mint);border-color:#0b0b0b}
+.bar{position:sticky;top:64px;z-index:3;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.bar .t{font:700 22px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.bar .t.low{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin:12px 0}
+.grid button{padding:0;min-height:42px;font-size:14px;position:relative}
+.grid button.a{background:var(--soft);font-weight:600}.grid button.m::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#e8a400}
+.grid button.cur{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.grid button.ok{background:var(--okbg);border-color:var(--ok)}.grid button.no{background:var(--badbg);border-color:var(--bad)}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mut)}
+</style>
+<section id="v-learn" class="view hide"></section>
+<section id="v-test" class="view hide"></section>
+<section id="v-exam" class="view hide"></section>
+
+<style>
+.case{font-size:15.5px}.case table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}.case td,.case th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.caselist{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(900px,94vw);width:100%;max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+dialog .db{padding:16px 20px;overflow:auto}
+#zoom .db img{max-width:none;width:auto;min-width:100%;background:#fff}
+</style>
+<section id="v-cases" class="view hide"></section>
+<section id="v-info" class="view hide"></section>
+
+<dialog id="dlg"><div class="dh"><b id="dlgT"></b><button id="dlgX">Schließen</button></div><div class="db" id="dlgB"></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IMG={},PK={};
+const imgTag=h=>`<img data-h="${h}" alt="Abbildung" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" style="min-height:60px">`;
+const rich=s=>esc(s).replace(/\[\[IMG:([0-9a-f]+)\]\]/g,(m,h)=>imgTag(h));
+function pack(n){return PK[n]||(PK[n]=fetch('p'+n+'.json').then(r=>r.json()).then(o=>{for(const h in o){const b=atob(o[h]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);IMG[h]=URL.createObjectURL(new Blob([u],{type:'image/webp'}))}}).catch(()=>{delete PK[n]}))}
+function hydrate(root){(root||document).querySelectorAll('img[data-h]').forEach(im=>{const h=im.dataset.h;const set=()=>{if(IMG[h]){im.src=IMG[h];im.style.minHeight='';im.removeAttribute('data-h')}};
+  if(IMG[h])set();else if(D&&D.ix[h]!=null)pack(D.ix[h]).then(set)})}
+new MutationObserver(()=>hydrate()).observe(document.body,{childList:true,subtree:true});
+const L='ABCDEFGHIJ';
+const USERS={isi:'isi123',mert:'mert123'};
+const CASEN={humongous:'Humongous Insurance („Universa“)',contoso_mfg:'Contoso Fertigung („Connext AG“)',contoso_consult_montreal:'Contoso/Litware Montreal („Laterna AG“)',contoso_consult_sub1:'Contoso Beratung (Sub1)',adatum:'ADatum („Datacom“)',apexcore:'ApexCore Consulting'};
+const SRC={de:'IT-Prüfungen DE',en:'IT-Prüfungen EN (übersetzt)',pr:'Udemy Praxistest'};
+let D=null,BY={},user=null,S=null,db=null,ref=null,view='home';
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const active=()=>D.q.filter(q=>!q.leg||S.leg);
+const today=()=>{const d=new Date();return d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
+
+// ---------- Speicher ----------
+const blank=()=>({v:1,ts:0,st:{},h:{},ex:[],leg:0});
+const lsKey=u=>'az104-progress-'+u;
+function lsGet(u){try{return JSON.parse(localStorage.getItem(lsKey(u))||'null')}catch(e){return null}}
+function lsSet(){try{localStorage.setItem(lsKey(user),JSON.stringify(S))}catch(e){}}
+let saving=false,again=false,tmr=0;
+function save(){S.ts=Date.now();lsSet();clearTimeout(tmr);tmr=setTimeout(flush,700)}
+async function flush(){if(!ref)return;if(saving){again=true;return}saving=true;
+  try{do{again=false;await ref.set(JSON.parse(JSON.stringify(S)))}while(again);setSync('Fortschritt gespeichert')}
+  catch(e){setSync('Online-Speichern nicht möglich – Fortschritt nur in diesem Browser gespeichert')}
+  saving=false}
+function setSync(t){const el=$('#syncNote');if(el)el.textContent=t}
+async function loadProgress(){
+  S=Object.assign(blank(),lsGet(user)||{});
+  try{
+    if(window.claude&&claude.use){
+      db=await Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),10000))]);
+      if(db){ref=db.doc('progress/'+user);
+        const snap=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j('timeout'),10000))]);
+        const r=snap.exists?snap.data():null;
+        if(r&&(r.ts||0)>(S.ts||0))S=Object.assign(blank(),JSON.parse(JSON.stringify(r)));
+        lsSet();setSync('Fortschritt online synchronisiert');return}
+    }
+  }catch(e){}
+  ref=null;setSync('Fortschritt wird in diesem Browser gespeichert');
+}
+
+// ---------- Login ----------
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();
+  const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;
+  if(USERS[u]!==p){$('#lerr').textContent='Benutzername oder Passwort falsch.';return}
+  if(!D){$('#lerr').textContent='Fragen werden noch geladen – bitte kurz warten.';return}
+  user=u;$('#lerr').textContent='Fortschritt wird geladen …';
+  await loadProgress();
+  try{sessionStorage.setItem('az104-user',u)}catch(e){}
+  $('#login').classList.add('hide');$('#top').classList.remove('hide');$('#whoName').textContent=u;$('#lerr').textContent='';
+  go('home')});
+$('#logout').addEventListener('click',e=>{e.preventDefault();flush();user=null;S=null;ref=null;exam=null;try{sessionStorage.removeItem('az104-user')}catch(x){}
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hide'));$('#top').classList.add('hide');$('#login').classList.remove('hide');$('#lp').value=''});
+
+// ---------- Navigation ----------
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(exam&&!exam.done&&b.dataset.v!=='exam'){go('exam');return}go(b.dataset.v)});
+function go(v){view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hide',x.id!=='v-'+v));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  ({home:renderHome,learn:startLearn,test:renderTest,exam:renderExam,cases:renderCases,info:renderInfo})[v]();window.scrollTo(0,0)}
+
+// ---------- Übersicht ----------
+function stats(){const A=active();let c=[0,0,0,0];A.forEach(q=>c[Math.min(3,S.st[q.id]||0)]++);
+  const last=S.ex.slice(-3);const ex3=last.length===3&&last.every(x=>x.pass);
+  return{A,c,ex3,last,ready:c[3]===A.length&&ex3}}
+function renderHome(){const{A,c,ex3,last,ready}=stats();const pct=Math.round(c[3]/A.length*100);
+  const col=['#d4d4d4','#ffd27a','#8fd6ff','#34c77b'];
+  $('#v-home').innerHTML=`
+  <h1>Hallo ${esc(user)}</h1>
+  <div class="hero"><div class="big"><div class="n">${pct}%</div><div class="l">der Fragen sicher beherrscht (3× in Folge richtig)</div><p style="margin:.6em 0 0">${c[3]} von ${A.length} Fragen</p></div>
+   <div class="det">
+    <div class="meter" role="img" aria-label="Verteilung der Serien">${c.map((n,i)=>`<i style="width:${n/A.length*100}%;background:${col[i]}"></i>`).join('')}</div>
+    <div class="legend">${c.map((n,i)=>`<span style="--c:${col[i]}">Serie ${i}: ${n}</span>`).join('')}</div>
+    <div class="chk ${c[3]===A.length?'y':''}"><b>${c[3]===A.length?'✓':''}</b><div>Alle Fragen mit Serie 3<br><small class="sync">noch ${A.length-c[3]} offen</small></div></div>
+    <div class="chk ${ex3?'y':''}"><b>${ex3?'✓':''}</b><div>Letzte 3 Prüfungssimulationen bestanden<br><small class="sync">${last.length?last.map(x=>x.pass?'bestanden':'nicht bestanden').join(' · '):'noch keine Simulation'}</small></div></div>
+    <div><span class="pill ${ready?'y':'n'}">${ready?'Prüfungsready ✓':'Noch nicht prüfungsready'}</span></div>
+   </div></div>
+  <div class="modes">
+   <button class="mode" data-g="learn"><h3>Lernen</h3><p>Alle Fragen in zufälliger Reihenfolge, mit Erklärung nach jeder Antwort.</p><span>Starten →</span></button>
+   <button class="mode" data-g="test"><h3>Teste dein Wissen</h3><p>Serie 0–3 pro Frage. Falsch setzt auf 0 zurück, nach 3× richtig ist die Frage erledigt.</p><span>${A.length-c[3]} offen →</span></button>
+   <button class="mode" data-g="exam"><h3>Prüfungsmodus</h3><p>50 Fragen, 100 Minuten, 70 % zum Bestehen. Erklärungen erst am Ende.</p><span>Simulation starten →</span></button>
+  </div>
+  <h2>Prüfungsverlauf</h2>
+  ${S.ex.length?`<table class="hist"><thead><tr><th>Datum</th><th>Ergebnis</th><th class="r">Prozent</th><th class="r">Richtig</th></tr></thead><tbody>${S.ex.slice().reverse().map(x=>`<tr><td>${esc(x.d)}</td><td><span class="pill ${x.pass?'y':'n'}">${x.pass?'Bestanden':'Nicht bestanden'}</span></td><td class="r">${x.pct} %</td><td class="r">${x.ok}/${x.n}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Noch keine Prüfungssimulation durchgeführt.</div>'}
+  <h2 style="margin-top:28px">Einstellungen</h2>
+  <label class="opt"><input type="checkbox" id="legChk" ${S.leg?'checked':''}> Veraltete Fragen der alten Prüfung 70-533 einbeziehen (${D.q.filter(q=>q.leg).length} Fragen; zählen sonst nicht zur Prüfungsreife)</label>
+  <div class="acts"><button id="resetBtn">Meinen Fortschritt zurücksetzen</button><span class="sync" id="syncNote"></span></div>`;
+  setSync(ref?'Fortschritt online synchronisiert':'Fortschritt wird in diesem Browser gespeichert');
+  $('#v-home').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));
+  $('#legChk').onchange=e=>{S.leg=e.target.checked?1:0;save();learnQ=null;renderHome()};
+  $('#resetBtn').onclick=()=>{const b=$('#resetBtn');if(b.dataset.c){S=Object.assign(blank(),{leg:S.leg});save();learnQ=null;renderHome()}else{b.dataset.c=1;b.textContent='Wirklich zurücksetzen? Nochmal klicken'}}
+}
+
+// ---------- Fragenkarte ----------
+function nCorrect(q){return q.a?q.a.length:0}
+function card(q,opt){ // opt:{mode,onDone,showEn}
+  const el=document.createElement('div');let sel=new Set(),done=false,showEn=false;
+  const multi=nCorrect(q)>1;
+  const head=()=>`<div class="qhead"><span class="tag">${esc(SRC[q.src])} · ${esc(q.id)}</span>${q.leg?'<span class="tag">veraltet (70-533)</span>':''}${q.fn?'<span class="tag fix">Lösung korrigiert</span>':''}${q.k!=='mc'?`<span class="tag">${q.k==='lab'?'Laboraufgabe':'Selbsteinschätzung'}</span>`:''}<span class="sp">${opt.right||''}</span></div>`;
+  function draw(){
+    el.innerHTML=head()+
+    (q.cs?`<div class="acts" style="margin-bottom:12px"><button data-case="${esc(q.cs)}">Fallstudie öffnen: ${esc(CASEN[q.cs]||q.cs)}</button></div>`:'')+
+    `<div class="stem">${rich(q.s)}</div>`+
+    (q.en?`<div class="acts" style="margin:-6px 0 14px"><button class="enb">${showEn?'Englisches Original ausblenden':'Englisches Original anzeigen'}</button></div>`+(showEn?`<div class="en">${rich(q.en.s)}${q.en.o&&q.en.o.length?'<ol type="A">'+q.en.o.map(o=>`<li>${esc(o)}</li>`).join('')+'</ol>':''}</div>`:''):'')+
+    (q.k==='mc'?(multi?`<p class="sync" style="margin-top:-6px">Wählen Sie ${nCorrect(q)} Antworten.</p>`:'')+`<ul class="opts">${q.o.map((o,i)=>{let c=sel.has(i)?'sel':'';if(done&&opt.reveal!==false){if(q.a.includes(i))c='right';else if(sel.has(i))c='wrong'}return `<li><button data-i="${i}" class="${c}" ${done?'disabled style="opacity:1;cursor:default"':''}><span class="k">${L[i]}</span><span>${rich(o)}</span></button></li>`}).join('')}</ul>`:'')+
+    `<div class="fbw"></div><div class="acts act"></div>`;
+    el.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>openCase(b.dataset.case));
+    const eb=el.querySelector('.enb');if(eb)eb.onclick=()=>{showEn=!showEn;draw();if(done)fb()};
+    el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(done)return;const i=+b.dataset.i;
+      if(multi){sel.has(i)?sel.delete(i):sel.add(i)}else sel=new Set([i]);
+      if(opt.onPick)opt.onPick([...sel]);draw()});
+    acts();
+  }
+  function acts(){const a=el.querySelector('.act');
+    if(opt.mode==='exam'){a.innerHTML='';return}
+    if(!done){
+      if(q.k==='mc'){a.innerHTML=`<button class="pri chkb" ${sel.size?'':'disabled'}>Antwort prüfen</button>`+(opt.skip?'<button class="skp">Überspringen</button>':'');
+        a.querySelector('.chkb').onclick=()=>{done=true;const ok=sel.size===q.a.length&&q.a.every(i=>sel.has(i));draw();fb(ok);opt.onDone&&opt.onDone(ok,el)}}
+      else{a.innerHTML=`<button class="pri solb">Lösung anzeigen</button>`+(opt.skip?'<button class="skp">Überspringen</button>':'');
+        a.querySelector('.solb').onclick=()=>{done=true;draw();fb(null);
+          const b=el.querySelector('.act');b.innerHTML='<span>Hattest du es richtig?</span><button class="mint y">Ja, gewusst</button><button class="n">Nein</button>';
+          b.querySelector('.y').onclick=()=>{b.innerHTML='';opt.onDone&&opt.onDone(true,el)};b.querySelector('.n').onclick=()=>{b.innerHTML='';opt.onDone&&opt.onDone(false,el)}}}
+      const s=a.querySelector('.skp');if(s)s.onclick=()=>opt.onSkip();
+    }}
+  let last=null;
+  function fb(ok){if(ok!==undefined)last=ok;ok=last;const w=el.querySelector('.fbw');
+    const sol=q.k!=='mc'?`<div class="sol"><b>Musterlösung</b>\n${rich(q.sol||'')}${(q.si||[]).map(rich).join('')}</div>`:'';
+    w.innerHTML=sol+`<div class="fb ${ok===true?'ok':ok===false?'no':''}">${ok===null?'<h3>Erklärung</h3>':ok?'<h3>Richtig ✓</h3>':`<h3>Leider falsch</h3><p style="margin:0 0 8px">Richtig: <b>${q.a.map(i=>L[i]).join(', ')}</b></p>`}<div class="x">${rich(q.x||'')}</div>${q.fn?`<div class="fixn">⚑ ${esc(q.fn)}</div>`:''}</div>`;
+    w.querySelectorAll('img').forEach(zoomable)}
+  draw();el.querySelectorAll('img').forEach(zoomable);
+  el.api={reveal(ok){done=true;draw();fb(ok);el.querySelectorAll('img').forEach(zoomable)},sel:()=>[...sel],set(s){sel=new Set(s);draw()}};
+  return el}
+function zoomable(img){img.onclick=()=>{dlg('Abbildung',`<img src="${img.src}" alt="Abbildung vergrößert">`)}}
+function dlg(t,html){$('#dlgT').textContent=t;$('#dlgB').innerHTML=html;$('#dlgB').querySelectorAll('img').forEach(i=>{if(!i.closest('.case'))return;zoomable(i)});const d=$('#dlg');try{d.showModal()}catch(e){d.setAttribute('open','')}$('#dlgB').scrollTop=0}
+$('#dlgX').onclick=()=>{const d=$('#dlg');try{d.close()}catch(e){d.removeAttribute('open')}};
+function openCase(id){dlg('Fallstudie: '+(CASEN[id]||id),`<div class="case">${(D.cases[id]||'').replace(/\[\[IMG:([0-9a-f]+)\]\]/g,(m,h)=>imgTag(h))}</div>`)}
+
+function rec(q,ok){const h=S.h[q.id]||[0,0];h[ok?0:1]++;S.h[q.id]=h}
+
+// ---------- Lernen ----------
+let learnQ=null,learnI=0;
+function startLearn(){if(!learnQ){learnQ=shuffle(active().map(q=>q.id));learnI=0}renderLearn()}
+function renderLearn(){const v=$('#v-learn');
+  if(learnI>=learnQ.length){v.innerHTML=`<h1>Durchgang geschafft</h1><p>Du hast alle ${learnQ.length} Fragen gesehen.</p><button class="pri" id="lr">Neu mischen</button>`;$('#lr').onclick=()=>{learnQ=null;startLearn()};return}
+  const q=BY[learnQ[learnI]];
+  v.innerHTML=`<div class="acts" style="justify-content:space-between;margin-bottom:12px"><h1 style="margin:0">Lernen</h1><button id="lmix">Neu mischen</button></div>`;
+  const c=card(q,{mode:'learn',right:`Frage ${learnI+1} von ${learnQ.length}`,skip:true,onSkip:next,onDone:(ok)=>{rec(q,ok);save();
+    const a=c.querySelector('.act');const b=document.createElement('button');b.className='pri';b.textContent='Nächste Frage →';b.onclick=next;a.appendChild(b);b.focus()}});
+  v.appendChild(c);$('#lmix').onclick=()=>{learnQ=null;startLearn()};
+  function next(){learnI++;renderLearn();window.scrollTo(0,0)}}
+
+// ---------- Teste dein Wissen ----------
+let testCur=null;
+function renderTest(){const v=$('#v-test');const A=active();const open=A.filter(q=>(S.st[q.id]||0)<3);
+  const {c}=stats();
+  if(!open.length){v.innerHTML=`<h1>Alles erledigt!</h1><p>Jede Frage wurde dreimal in Folge richtig beantwortet. Jetzt die letzten drei Prüfungssimulationen bestehen.</p><button class="pri" id="toEx">Zur Prüfung</button>`;$('#toEx').onclick=()=>go('exam');return}
+  let q=testCur&&open.find(x=>x.id===testCur)||null;
+  if(!q){const pool=open.length>1?open.filter(x=>x.id!==S.lastT):open;q=pool[Math.random()*pool.length|0];testCur=q.id}
+  const st=S.st[q.id]||0;const dots=n=>`<span class="dots" aria-label="Serie ${n} von 3">${[0,1,2].map(i=>`<i class="${i<n?'f':''}"></i>`).join('')}</span>`;
+  v.innerHTML=`<h1>Teste dein Wissen</h1><div class="bar"><span>Erledigt <b>${c[3]}</b> / ${A.length}</span><span>Noch offen <b>${open.length}</b></span><span style="margin-left:auto">Serie dieser Frage ${dots(st)}</span></div>`;
+  const cd=card(q,{mode:'test',onDone:(ok)=>{rec(q,ok);S.st[q.id]=ok?st+1:0;S.lastT=q.id;testCur=null;save();
+    const n=S.st[q.id];v.querySelector('.bar span:last-child').innerHTML='Serie dieser Frage '+dots(n)+(n>=3?' <b>– erledigt!</b>':ok?'':' <b>– zurückgesetzt</b>');
+    const a=cd.querySelector('.act');const b=document.createElement('button');b.className='pri';b.textContent='Nächste Frage →';b.onclick=()=>{renderTest();window.scrollTo(0,0)};a.appendChild(b);b.focus()}});
+  v.appendChild(cd)}
+
+// ---------- Prüfung ----------
+let exam=null,exTimer=0;
+const EXN=50,EXMIN=100;
+function renderExam(){const v=$('#v-exam');
+  if(!exam){const pool=active().filter(q=>q.k==='mc');
+    v.innerHTML=`<h1>Prüfungsmodus</h1>
+    <div class="hero"><div class="big"><div class="n">${EXN}</div><div class="l">Fragen · ${EXMIN} Minuten</div></div><div class="det">
+    <p style="margin:0">Angelehnt an die echte AZ-104: zufällige Fragen aus allen Themen, Bestehensgrenze 70 % (entspricht 700 von 1000 Punkten). Fragen lassen sich markieren und vor der Abgabe überprüfen. Erklärungen gibt es erst nach der Abgabe.</p>
+    <p class="sync" style="margin:0">Selbsteinschätzungs- und Laboraufgaben sind nicht enthalten. Bei mehreren richtigen Antworten zählt die Frage nur, wenn alle stimmen. Fallstudien sind über die Schaltfläche an der Frage abrufbar.</p>
+    <div><button class="pri" id="exGo">Simulation starten</button></div></div></div>`;
+    $('#exGo').onclick=()=>{const qs=shuffle(pool).slice(0,EXN).map(q=>q.id);exam={qs,ans:{},mark:{},i:0,end:Date.now()+EXMIN*60000,done:false,review:false};tick();renderExam()};return}
+  if(exam.done){return renderResult()}
+  if(exam.review)return renderReview();
+  const q=BY[exam.qs[exam.i]];
+  v.innerHTML=examBar()+`<div id="exCard"></div><div class="acts" style="margin-top:8px">
+   <button id="exPrev" ${exam.i?'':'disabled'}>← Zurück</button><button id="exMark">${exam.mark[q.id]?'Markierung entfernen':'Zur Überprüfung markieren'}</button>
+   ${exam.i<exam.qs.length-1?'<button class="pri" id="exNext">Weiter →</button>':'<button class="pri" id="exRev">Übersicht & Abgabe</button>'}</div>`;
+  const c=card(q,{mode:'exam',right:`Frage ${exam.i+1} von ${exam.qs.length}`,onPick:s=>{exam.ans[q.id]=s;if(!s.length)delete exam.ans[q.id];updGrid()}});
+  if(exam.ans[q.id])c.api.set(exam.ans[q.id]);
+  $('#exCard').appendChild(c);
+  $('#exPrev').onclick=()=>{exam.i--;renderExam();window.scrollTo(0,0)};
+  $('#exMark').onclick=()=>{exam.mark[q.id]=!exam.mark[q.id];renderExam()};
+  const n=$('#exNext');if(n)n.onclick=()=>{exam.i++;renderExam();window.scrollTo(0,0)};
+  const r=$('#exRev');if(r)r.onclick=()=>{exam.review=true;renderExam()};
+  bindGrid();tick()}
+function examBar(){return `<div class="bar"><span class="t" id="exT"></span><span>Beantwortet <b id="exA">${Object.keys(exam.ans).length}</b>/${exam.qs.length}</span><button id="exGridT" style="margin-left:auto">Fragenübersicht</button><button id="exRev2">Abgeben…</button></div><div class="grid hide" id="exGrid">${gridHtml()}</div>`}
+function gridHtml(){return exam.qs.map((id,i)=>`<button data-j="${i}" class="${exam.ans[id]?'a':''} ${exam.mark[id]?'m':''} ${i===exam.i&&!exam.review?'cur':''}" aria-label="Frage ${i+1}">${i+1}</button>`).join('')}
+function updGrid(){const g=$('#exGrid');if(g)g.innerHTML=gridHtml();const a=$('#exA');if(a)a.textContent=Object.keys(exam.ans).length;bindGrid(true)}
+function bindGrid(only){const g=$('#exGrid');if(!g)return;g.querySelectorAll('button').forEach(b=>b.onclick=()=>{exam.i=+b.dataset.j;exam.review=false;renderExam();window.scrollTo(0,0)});
+  if(only)return;const t=$('#exGridT');if(t)t.onclick=()=>g.classList.toggle('hide');const r=$('#exRev2');if(r)r.onclick=()=>{exam.review=true;renderExam()}}
+function tick(){clearInterval(exTimer);if(!exam||exam.done)return;const f=()=>{const ms=exam.end-Date.now();const el=$('#exT');
+  if(ms<=0){clearInterval(exTimer);submitExam(true);return}
+  if(el){const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;el.textContent=`${m}:${String(s).padStart(2,'0')}`;el.classList.toggle('low',ms<10*60000)}};f();exTimer=setInterval(f,1000)}
+function renderReview(){const v=$('#v-exam');const un=exam.qs.filter(id=>!exam.ans[id]).length,mk=exam.qs.filter(id=>exam.mark[id]).length;
+  v.innerHTML=`<div class="bar"><span class="t" id="exT"></span><span>Beantwortet <b>${exam.qs.length-un}</b>/${exam.qs.length}</span></div>
+  <h1>Überprüfen & abgeben</h1><p>${un?`<b>${un}</b> Fragen sind unbeantwortet. `:''}${mk?`<b>${mk}</b> Fragen sind markiert (gelber Punkt). `:''}Klicke eine Nummer, um zur Frage zu springen.</p>
+  <div class="grid" id="exGrid">${gridHtml()}</div>
+  <div class="acts"><button id="exBack">Weiter bearbeiten</button><button class="pri" id="exSub">Prüfung abgeben</button></div>`;
+  bindGrid(true);$('#exBack').onclick=()=>{exam.review=false;renderExam()};
+  $('#exSub').onclick=()=>{const b=$('#exSub');if(!b.dataset.c&&un){b.dataset.c=1;b.textContent=`Trotz ${un} offener Fragen abgeben?`;return}submitExam(false)};tick()}
+function submitExam(timeout){clearInterval(exTimer);let ok=0;exam.res={};
+  exam.qs.forEach(id=>{const q=BY[id],s=exam.ans[id]||[];const r=s.length===q.a.length&&q.a.every(i=>s.includes(i));exam.res[id]=r;if(r)ok++});
+  const pct=Math.round(ok/exam.qs.length*100);exam.done=true;exam.timeout=timeout;exam.sum={d:today(),n:exam.qs.length,ok,pct,pass:pct>=70};
+  S.ex.push(exam.sum);if(S.ex.length>200)S.ex=S.ex.slice(-200);save();exam.i=0;renderResult()}
+function renderResult(){const v=$('#v-exam');const s=exam.sum;
+  v.innerHTML=`<div class="hero"><div class="big" style="${s.pass?'':'background:var(--badbg);color:var(--bad)'}"><div class="n">${s.pct}%</div><div class="l">${s.pass?'Bestanden':'Nicht bestanden'} · ${s.ok} von ${s.n} richtig</div></div><div class="det">
+   <p style="margin:0">${exam.timeout?'Die Zeit ist abgelaufen – die Prüfung wurde automatisch abgegeben. ':''}Grenze: 70 %. Hochgerechnet etwa <b>${Math.round(s.pct*10)}</b> von 1000 Punkten (echte Prüfung: 700 zum Bestehen).</p>
+   <p class="sync" style="margin:0">Gespeichert am ${esc(s.d)}.</p>
+   <div class="acts"><button class="pri" id="exNew">Neue Simulation</button><button id="exHome">Zur Übersicht</button></div></div></div>
+   <h2>Auswertung mit Erklärungen</h2><div class="grid" id="resGrid">${exam.qs.map((id,i)=>`<button data-j="${i}" class="${exam.res[id]?'ok':'no'} ${i===exam.i?'cur':''}">${i+1}</button>`).join('')}</div><div id="resCard"></div>
+   <div class="acts"><button id="rp" ${exam.i?'':'disabled'}>← Zurück</button><button class="pri" id="rn" ${exam.i<exam.qs.length-1?'':'disabled'}>Weiter →</button></div>`;
+  const q=BY[exam.qs[exam.i]];const c=card(q,{mode:'exam',right:`Frage ${exam.i+1} von ${exam.qs.length}`});c.api.set(exam.ans[q.id]||[]);c.api.reveal(exam.res[q.id]);
+  if(!(exam.ans[q.id]||[]).length)c.querySelector('.fb h3').textContent='Nicht beantwortet';
+  $('#resCard').appendChild(c);
+  $('#resGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{exam.i=+b.dataset.j;renderResult()});
+  $('#rp').onclick=()=>{exam.i--;renderResult()};$('#rn').onclick=()=>{exam.i++;renderResult()};
+  $('#exNew').onclick=()=>{exam=null;renderExam()};$('#exHome').onclick=()=>{exam=null;go('home')}}
+
+// ---------- Fallstudien ----------
+function renderCases(){const v=$('#v-cases');const ids=Object.keys(CASEN).filter(k=>D.cases[k]);
+  v.innerHTML=`<h1>Fallstudien</h1><p class="sync">Die Fallstudien zu den Fragen – bei jeder zugehörigen Frage gibt es eine Schaltfläche, die sie öffnet.</p><div class="caselist">${ids.map(k=>`<button data-k="${k}">${esc(CASEN[k])} <span class="sync">(${D.q.filter(q=>q.cs===k).length} Fragen)</span></button>`).join('')}</div><div class="case" id="caseBody"></div>`;
+  v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{$('#caseBody').innerHTML=D.cases[b.dataset.k].replace(/\[\[IMG:([0-9a-f]+)\]\]/g,(m,h)=>imgTag(h));$('#caseBody').querySelectorAll('img').forEach(zoomable);v.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('pri',x===b))});
+  v.querySelector('[data-k]').click()}
+
+// ---------- Infos ----------
+function renderInfo(){const v=$('#v-info');const cnt=k=>D.q.filter(k).length;const fixed=D.q.filter(q=>q.fn);
+  v.innerHTML=`<h1>Über den Fragenkatalog</h1>
+  <table class="hist"><tbody>
+  <tr><td>Fragen insgesamt (ohne Dubletten)</td><td class="r">${D.q.length}</td></tr>
+  <tr><td>aus IT-Prüfungen (deutsche Version)</td><td class="r">${cnt(q=>q.src==='de')}</td></tr>
+  <tr><td>aus IT-Prüfungen (englische Version, neu übersetzt)</td><td class="r">${cnt(q=>q.src==='en')}</td></tr>
+  <tr><td>aus dem Udemy-Praxistest (übersetzt)</td><td class="r">${cnt(q=>q.src==='pr')}</td></tr>
+  <tr><td>davon Selbsteinschätzung / Laboraufgaben</td><td class="r">${cnt(q=>q.k==='self')} / ${cnt(q=>q.k==='lab')}</td></tr>
+  <tr><td>davon veraltet (alte Prüfung 70-533, standardmäßig ausgeblendet)</td><td class="r">${cnt(q=>q.leg)}</td></tr>
+  </tbody></table>
+  <p class="sync">Doppelte Fragen (auch solche, die sich nur durch Firmennamen wie datacom.de / adatum.com unterscheiden) sind nur einmal enthalten. Fachbegriffe bleiben englisch.</p>
+  <h2 style="margin-top:24px">Korrigierte Lösungen (${fixed.length})</h2>
+  <p class="sync">Bei diesen Fragen war die Lösung in der Quelle nach unserer Prüfung falsch. Sie sind in der Frage mit „Lösung korrigiert“ markiert.</p>
+  <table class="hist"><tbody>${fixed.map(q=>`<tr><td style="white-space:nowrap"><a href="#" data-q="${esc(q.id)}">${esc(q.id)}</a></td><td>${esc(q.fn)}</td></tr>`).join('')}</tbody></table>`;
+  v.querySelectorAll('[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();const q=BY[a.dataset.q];dlg('Frage '+q.id,'');const c=card(q,{mode:'learn'});$('#dlgB').appendChild(c)})}
+
+// ---------- Start ----------
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;D.q.forEach(q=>BY[q.id]=q);$('#loadState').textContent=D.q.length+' Fragen bereit.';
+  let u=null;try{u=sessionStorage.getItem('az104-user')}catch(e){}
+  if(u&&USERS[u]){user=u;loadProgress().then(()=>{$('#login').classList.add('hide');$('#top').classList.remove('hide');$('#whoName').textContent=u;go('home')})}
+}).catch(()=>{$('#loadState').textContent='Fragen konnten nicht geladen werden. Bitte Seite neu laden.'});
+window.addEventListener('pagehide',()=>{if(S)flush()});
+}
+</script>
+</body>
+</html>
