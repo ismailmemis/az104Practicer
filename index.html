@@ -278,7 +278,7 @@ function card(q,opt){ // opt:{mode,onDone,showEn}
   let last=null;
   function fb(ok){if(ok!==undefined)last=ok;ok=last;const w=el.querySelector('.fbw');
     const sol=q.k!=='mc'?`<div class="sol"><b>Musterlösung</b>\n${rich(q.sol||'')}${(q.si||[]).map(rich).join('')}</div>`:'';
-    w.innerHTML=sol+`<div class="fb ${ok===true?'ok':ok===false?'no':''}">${ok===null?'<h3>Erklärung</h3>':ok?'<h3>Richtig ✓</h3>':`<h3>Leider falsch</h3><p style="margin:0 0 8px">Richtig: <b>${q.a.map(i=>L[i]).join(', ')}</b></p>`}<div class="x">${rich(q.x||'')}</div>${q.fn?`<div class="fixn">⚑ ${esc(q.fn)}</div>`:''}</div>`;
+    w.innerHTML=sol+`<div class="fb ${ok===true?'ok':ok===false?'no':''}">${ok===null?'<h3>Erklärung</h3>':ok?'<h3>Richtig ✓</h3>':`<h3>Leider falsch</h3><p style="margin:0 0 8px">Richtig: <b>${q.a.map(i=>L[i]).join(', ')}</b></p>`}<div class="x">${rich(q.x||'')}</div>${q.fn?`<div class="fixn">⚑ ${esc(q.fn)}</div>`:''}${q.nt?`<div class="fixn">ℹ ${esc(q.nt)}</div>`:''}</div>`;
     w.querySelectorAll('img').forEach(zoomable)}
   draw();el.querySelectorAll('img').forEach(zoomable);
   el.api={reveal(ok){done=true;draw();fb(ok);el.querySelectorAll('img').forEach(zoomable)},sel:()=>[...sel],set(s){sel=new Set(s);draw()}};
