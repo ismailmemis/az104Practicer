@@ -266,7 +266,10 @@ function renderHome(){const{A,R,done,tried,ex3,last,ready}=stats();const pct=Mat
   ${D.q.some(q=>q.leg)?`<label class="opt"><input type="checkbox" id="legChk" ${S.leg?'checked':''}> Veraltete Fragen der alten Prüfung 70-533 einbeziehen (${D.q.filter(q=>q.leg).length} Fragen; zählen sonst nicht zur Prüfungsreife)</label>`:''}
   <div class="acts"><button id="expBtn">Fortschritt exportieren</button><button id="impBtn">Fortschritt importieren</button><input type="file" id="impFile" accept=".json,application/json" hidden><button id="resetBtn">Meinen Fortschritt zurücksetzen</button><span class="sync" id="syncNote"></span></div>
   <p class="sync">Der Fortschritt wird pro Browser bzw. pro Seite gespeichert (GitHub Pages und Claude-Artifact getrennt). Mit Export/Import nimmst du ihn mit.</p>`;
-  $('#expBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='az104-fortschritt-'+user+'.json';document.body.appendChild(a);a.click();a.remove()};
+  $('#expBtn').onclick=async()=>{const fn='az104-fortschritt-'+user+'.json',data=JSON.stringify(S);
+    if(window.claude&&claude.use){const dl=await claude.use('downloads').catch(()=>null);
+      if(dl){try{await dl.save({filename:fn,data});setSync('Export gespeichert')}catch(x){setSync('Export abgebrochen')}return}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove()};
   $('#impBtn').onclick=()=>$('#impFile').click();
   $('#impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(typeof o!=='object'||!o.rd&&!o.st)throw 0;
     S=Object.assign(blank(),o);migrateRounds();save();renderHome();alert('Fortschritt importiert.')}catch(x){alert('Die Datei ist kein gültiger Fortschritt.')}};
