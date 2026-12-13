@@ -140,6 +140,13 @@ button.warn{border-color:var(--bad);color:var(--bad)}
 <section id="v-exam" class="view hide"></section>
 
 <style>
+.view:has(.split){max-width:1560px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.casep{position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto;border:1px solid var(--line);border-radius:12px;padding:0 18px 18px;background:var(--bg);overscroll-behavior:contain}
+.casep-h{position:sticky;top:0;background:var(--bg);padding:12px 0 8px;margin-bottom:4px;font-weight:600;border-bottom:1px solid var(--line);z-index:1}
+.view:has(.bar) .casep{top:132px;max-height:calc(100vh - 148px)}
+.split .casebtn{display:none}
+@media(max-width:1000px){.split{display:block}.casep{display:none}.split .casebtn{display:flex}.view:has(.split){max-width:900px}}
 .case{font-size:15.5px}.case table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}.case td,.case th{border:1px solid var(--line);padding:6px 8px;text-align:left}
 .caselist{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 dialog{border:0;border-radius:16px;padding:0;max-width:min(900px,94vw);width:100%;max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -266,7 +273,7 @@ function card(q,opt){ // opt:{mode,onDone,showEn}
     // Buttons, die nach dem Beantworten in .act ergänzt wurden (Weiter, Ja/Nein), über das Neuzeichnen hinweg behalten
     const oa=el.querySelector('.act');const keep=done&&oa?[...oa.childNodes].filter(n=>!(n.matches&&n.matches('.chkb,.solb,.skp'))):[];
     el.innerHTML=head()+
-    (q.cs?`<div class="acts" style="margin-bottom:12px"><button data-case="${esc(q.cs)}">Fallstudie öffnen: ${esc(CASEN[q.cs]||q.cs)}</button></div>`:'')+
+    (q.cs?`<div class="acts casebtn" style="margin-bottom:12px"><button data-case="${esc(q.cs)}">Fallstudie öffnen: ${esc(CASEN[q.cs]||q.cs)}</button></div>`:'')+
     `<div class="stem">${rich(q.s)}</div>`+
     (q.en?`<div class="acts" style="margin:-6px 0 14px"><button class="enb">${showEn?'Englisches Original ausblenden':'Englisches Original anzeigen'}</button></div>`+(showEn?`<div class="en">${rich(q.en.s)}${q.en.o&&q.en.o.length?'<ol type="A">'+q.en.o.map(o=>`<li>${esc(o)}</li>`).join('')+'</ol>':''}</div>`:''):'')+
     (q.k==='mc'?(multi?`<p class="sync" style="margin-top:-6px">Wählen Sie ${nCorrect(q)} Antworten.</p>`:'')+`<ul class="opts">${q.o.map((o,i)=>{let c=sel.has(i)?'sel':'';if(done&&opt.reveal!==false){if(q.a.includes(i))c='right';else if(sel.has(i))c='wrong'}return `<li><button data-i="${i}" class="${c}" ${done?'disabled style="opacity:1;cursor:default"':''}><span class="k">${L[i]}</span><span>${rich(o)}</span></button></li>`}).join('')}</ul>`:'')+
@@ -296,7 +303,16 @@ function card(q,opt){ // opt:{mode,onDone,showEn}
     w.querySelectorAll('img').forEach(zoomable)}
   draw();el.querySelectorAll('img').forEach(zoomable);
   el.api={reveal(ok){done=true;draw();fb(ok);el.querySelectorAll('img').forEach(zoomable)},sel:()=>[...sel],set(s){sel=new Set(s);draw()}};
-  return el}
+  if(!q.cs||opt.noSplit||!D.cases[q.cs])return el;
+  // Fallstudien: links die Fallstudie (scrollbar), rechts die Frage
+  const wrap=document.createElement('div');wrap.className='split';
+  const side=document.createElement('aside');side.className='casep';side.setAttribute('aria-label','Fallstudie '+(CASEN[q.cs]||q.cs));
+  side.innerHTML=`<div class="casep-h">Fallstudie: ${esc(CASEN[q.cs]||q.cs)}</div><div class="case">${D.cases[q.cs].replace(/\[\[IMG:([0-9a-f]+)\]\]/g,(m,h)=>imgTag(h))}</div>`;
+  side.querySelectorAll('img').forEach(zoomable);hydrate(side);
+  requestAnimationFrame(()=>{side.scrollTop=CASESCROLL[q.cs]||0});
+  side.addEventListener('scroll',()=>{CASESCROLL[q.cs]=side.scrollTop},{passive:true});
+  el.classList.add('splitq');wrap.append(side,el);wrap.api=el.api;return wrap}
+const CASESCROLL={};
 function zoomable(img){img.onclick=()=>{dlg('Abbildung',`<img src="${img.src}" alt="Abbildung vergrößert">`)}}
 function dlg(t,html){$('#dlgT').textContent=t;$('#dlgB').innerHTML=html;$('#dlgB').querySelectorAll('img').forEach(i=>{if(!i.closest('.case'))return;zoomable(i)});const d=$('#dlg');try{d.showModal()}catch(e){d.setAttribute('open','')}$('#dlgB').scrollTop=0}
 $('#dlgX').onclick=()=>{const d=$('#dlg');try{d.close()}catch(e){d.removeAttribute('open')}};
@@ -336,7 +352,7 @@ function renderTest(){if(run)return renderRun();const v=$('#v-test');const {R,do
   v.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich? Nochmal klicken';b.classList.add('warn');return}
     const i=+b.dataset.rs;delete S.rd[i];D.rounds[i].forEach(id=>{delete S.st[id]});save();renderTest()});
 }
-function showQ(id){const q=BY[id];dlg('Frage '+q.id,'');$('#dlgB').appendChild(card(q,{mode:'learn'}))}
+function showQ(id){const q=BY[id];dlg('Frage '+q.id,'');$('#dlgB').appendChild(card(q,{mode:'learn',noSplit:1}))}
 function startRun(i){run={i,qs:shuffle(D.rounds[i]),k:0,bad:[]};renderRun();window.scrollTo(0,0)}
 function renderRun(){const v=$('#v-test');const r=run;const N=r.qs.length;
   if(r.k>=N)return runResult();
@@ -438,7 +454,7 @@ function renderInfo(){const v=$('#v-info');const cnt=k=>D.q.filter(k).length;con
   <h2 style="margin-top:24px">Korrigierte Lösungen (${fixed.length})</h2>
   <p class="sync">Bei diesen Fragen war die Lösung in der Quelle nach unserer Prüfung falsch. Sie sind in der Frage mit „Lösung korrigiert“ markiert.</p>
   <table class="hist"><tbody>${fixed.map(q=>`<tr><td style="white-space:nowrap"><a href="#" data-q="${esc(q.id)}">${esc(q.id)}</a></td><td>${esc(q.fn)}</td></tr>`).join('')}</tbody></table>`;
-  v.querySelectorAll('[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();const q=BY[a.dataset.q];dlg('Frage '+q.id,'');const c=card(q,{mode:'learn'});$('#dlgB').appendChild(c)})}
+  v.querySelectorAll('[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();const q=BY[a.dataset.q];dlg('Frage '+q.id,'');const c=card(q,{mode:'learn',noSplit:1});$('#dlgB').appendChild(c)})}
 
 // ---------- Start ----------
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;D.q.forEach(q=>BY[q.id]=q);$('#loadState').textContent=D.q.length+' Fragen bereit.';
