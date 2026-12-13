@@ -263,6 +263,8 @@ function card(q,opt){ // opt:{mode,onDone,showEn}
   const multi=nCorrect(q)>1;
   const head=()=>`<div class="qhead"><span class="tag">${esc(SRC[q.src])} · ${esc(q.id)}</span>${q.leg?'<span class="tag">veraltet (70-533)</span>':''}${q.fn?'<span class="tag fix">Lösung korrigiert</span>':''}${q.k!=='mc'?`<span class="tag">${q.k==='lab'?'Laboraufgabe':'Selbsteinschätzung'}</span>`:''}<span class="sp">${opt.right||''}</span></div>`;
   function draw(){
+    // Buttons, die nach dem Beantworten in .act ergänzt wurden (Weiter, Ja/Nein), über das Neuzeichnen hinweg behalten
+    const oa=el.querySelector('.act');const keep=done&&oa?[...oa.childNodes].filter(n=>!(n.matches&&n.matches('.chkb,.solb,.skp'))):[];
     el.innerHTML=head()+
     (q.cs?`<div class="acts" style="margin-bottom:12px"><button data-case="${esc(q.cs)}">Fallstudie öffnen: ${esc(CASEN[q.cs]||q.cs)}</button></div>`:'')+
     `<div class="stem">${rich(q.s)}</div>`+
@@ -274,7 +276,7 @@ function card(q,opt){ // opt:{mode,onDone,showEn}
     el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(done)return;const i=+b.dataset.i;
       if(multi){sel.has(i)?sel.delete(i):sel.add(i)}else sel=new Set([i]);
       if(opt.onPick)opt.onPick([...sel]);draw()});
-    acts();
+    acts();keep.forEach(n=>el.querySelector('.act').appendChild(n));
   }
   function acts(){const a=el.querySelector('.act');
     if(opt.mode==='exam'){a.innerHTML='';return}
