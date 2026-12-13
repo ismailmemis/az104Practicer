@@ -167,7 +167,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const IMG={},PK={};
 const imgTag=h=>`<img data-h="${h}" alt="Abbildung" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" style="min-height:60px">`;
 const rich=s=>esc(s).replace(/\[\[IMG:([0-9a-f]+)\]\]/g,(m,h)=>imgTag(h));
-function pack(n){return PK[n]||(PK[n]=fetch('p'+n+'.json').then(r=>r.json()).then(o=>{for(const h in o){const b=atob(o[h]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);IMG[h]=URL.createObjectURL(new Blob([u],{type:'image/webp'}))}}).catch(()=>{delete PK[n]}))}
+function pack(n){return PK[n]||(PK[n]=fetch('p'+n+'.json?b='+BUILD).then(r=>r.json()).then(o=>{for(const h in o){const b=atob(o[h]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);IMG[h]=URL.createObjectURL(new Blob([u],{type:'image/webp'}))}}).catch(()=>{delete PK[n]}))}
 function hydrate(root){(root||document).querySelectorAll('img[data-h]').forEach(im=>{const h=im.dataset.h;const set=()=>{if(IMG[h]){im.src=IMG[h];im.style.minHeight='';im.removeAttribute('data-h')}};
   if(IMG[h])set();else if(D&&D.ix[h]!=null)pack(D.ix[h]).then(set)})}
 new MutationObserver(()=>hydrate()).observe(document.body,{childList:true,subtree:true});
@@ -264,7 +264,12 @@ function renderHome(){const{A,R,done,tried,ex3,last,ready}=stats();const pct=Mat
   ${S.ex.length?`<table class="hist"><thead><tr><th>Datum</th><th>Ergebnis</th><th class="r">Prozent</th><th class="r">Richtig</th></tr></thead><tbody>${S.ex.slice().reverse().map(x=>`<tr><td>${esc(x.d)}</td><td><span class="pill ${x.pass?'y':'n'}">${x.pass?'Bestanden':'Nicht bestanden'}</span></td><td class="r">${x.pct} %</td><td class="r">${x.ok}/${x.n}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Noch keine Prüfungssimulation durchgeführt.</div>'}
   <h2 style="margin-top:28px">Einstellungen</h2>
   ${D.q.some(q=>q.leg)?`<label class="opt"><input type="checkbox" id="legChk" ${S.leg?'checked':''}> Veraltete Fragen der alten Prüfung 70-533 einbeziehen (${D.q.filter(q=>q.leg).length} Fragen; zählen sonst nicht zur Prüfungsreife)</label>`:''}
-  <div class="acts"><button id="resetBtn">Meinen Fortschritt zurücksetzen</button><span class="sync" id="syncNote"></span></div>`;
+  <div class="acts"><button id="expBtn">Fortschritt exportieren</button><button id="impBtn">Fortschritt importieren</button><input type="file" id="impFile" accept=".json,application/json" hidden><button id="resetBtn">Meinen Fortschritt zurücksetzen</button><span class="sync" id="syncNote"></span></div>
+  <p class="sync">Der Fortschritt wird pro Browser bzw. pro Seite gespeichert (GitHub Pages und Claude-Artifact getrennt). Mit Export/Import nimmst du ihn mit.</p>`;
+  $('#expBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='az104-fortschritt-'+user+'.json';document.body.appendChild(a);a.click();a.remove()};
+  $('#impBtn').onclick=()=>$('#impFile').click();
+  $('#impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(typeof o!=='object'||!o.rd&&!o.st)throw 0;
+    S=Object.assign(blank(),o);migrateRounds();save();renderHome();alert('Fortschritt importiert.')}catch(x){alert('Die Datei ist kein gültiger Fortschritt.')}};
   setSync(ref?'Fortschritt online synchronisiert':'Fortschritt wird in diesem Browser gespeichert');
   $('#v-home').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));
   if($('#legChk'))$('#legChk').onchange=e=>{S.leg=e.target.checked?1:0;save();learnQ=null;renderHome()};
@@ -467,7 +472,13 @@ function renderInfo(){const v=$('#v-info');const cnt=k=>D.q.filter(k).length;con
   v.querySelectorAll('[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();const q=BY[a.dataset.q];dlg('Frage '+q.id,'');const c=card(q,{mode:'learn',noSplit:1});$('#dlgB').appendChild(c)})}
 
 // ---------- Start ----------
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;D.q.forEach(q=>BY[q.id]=q);$('#loadState').textContent=D.q.length+' Fragen bereit.';
+const BUILD='1797183174';
+fetch('data.json?b='+BUILD,{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  // Veraltete (zwischengespeicherte) Seite erkannt: neue Version holen und neu laden
+  if(d.build&&d.build!==BUILD){let k=0;try{k=+sessionStorage.getItem('az104-rl')||0}catch(e){}
+    if(k<2){try{sessionStorage.setItem('az104-rl',k+1)}catch(e){}fetch(location.pathname,{cache:'reload'}).finally(()=>location.reload());return}}
+  try{sessionStorage.removeItem('az104-rl')}catch(e){}
+  D=d;D.q.forEach(q=>BY[q.id]=q);$('#loadState').textContent=D.q.length+' Fragen bereit.';
   let u=null;try{u=sessionStorage.getItem('az104-user')}catch(e){}
   if(u&&USERS[u]){user=u;loadProgress().then(()=>{$('#login').classList.add('hide');$('#top').classList.remove('hide');$('#whoName').textContent=u;go('home')})}
 }).catch(()=>{$('#loadState').textContent='Fragen konnten nicht geladen werden. Bitte Seite neu laden.'});
