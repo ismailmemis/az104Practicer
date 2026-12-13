@@ -229,7 +229,7 @@ function go(v){view=v;document.querySelectorAll('.view').forEach(x=>x.classList.
 
 // ---------- Übersicht ----------
 function rounds(){const L=new Set(D.q.filter(q=>q.leg).map(q=>q.id));
-  return D.rounds.map((ids,i)=>({i,n:i+1,ids,leg:ids.some(id=>L.has(id))})).filter(r=>!r.leg||S.leg)}
+  return D.rounds.map((ids,i)=>({i,n:i+1,ids,leg:ids.some(id=>L.has(id))})).filter(r=>r.ids.length&&(!r.leg||S.leg))}
 function rst(i){S.rd=S.rd||{};return S.rd[i]||null}
 function stats(){const A=active();const R=rounds();const done=R.filter(r=>rst(r.i)&&rst(r.i).p).length;
   const tried=R.filter(r=>rst(r.i)&&!rst(r.i).p).length;
@@ -255,11 +255,11 @@ function renderHome(){const{A,R,done,tried,ex3,last,ready}=stats();const pct=Mat
   <h2>Prüfungsverlauf</h2>
   ${S.ex.length?`<table class="hist"><thead><tr><th>Datum</th><th>Ergebnis</th><th class="r">Prozent</th><th class="r">Richtig</th></tr></thead><tbody>${S.ex.slice().reverse().map(x=>`<tr><td>${esc(x.d)}</td><td><span class="pill ${x.pass?'y':'n'}">${x.pass?'Bestanden':'Nicht bestanden'}</span></td><td class="r">${x.pct} %</td><td class="r">${x.ok}/${x.n}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Noch keine Prüfungssimulation durchgeführt.</div>'}
   <h2 style="margin-top:28px">Einstellungen</h2>
-  <label class="opt"><input type="checkbox" id="legChk" ${S.leg?'checked':''}> Veraltete Fragen der alten Prüfung 70-533 einbeziehen (${D.q.filter(q=>q.leg).length} Fragen; zählen sonst nicht zur Prüfungsreife)</label>
+  ${D.q.some(q=>q.leg)?`<label class="opt"><input type="checkbox" id="legChk" ${S.leg?'checked':''}> Veraltete Fragen der alten Prüfung 70-533 einbeziehen (${D.q.filter(q=>q.leg).length} Fragen; zählen sonst nicht zur Prüfungsreife)</label>`:''}
   <div class="acts"><button id="resetBtn">Meinen Fortschritt zurücksetzen</button><span class="sync" id="syncNote"></span></div>`;
   setSync(ref?'Fortschritt online synchronisiert':'Fortschritt wird in diesem Browser gespeichert');
   $('#v-home').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));
-  $('#legChk').onchange=e=>{S.leg=e.target.checked?1:0;save();learnQ=null;renderHome()};
+  if($('#legChk'))$('#legChk').onchange=e=>{S.leg=e.target.checked?1:0;save();learnQ=null;renderHome()};
   $('#resetBtn').onclick=()=>{const b=$('#resetBtn');if(b.dataset.c){S=Object.assign(blank(),{leg:S.leg});save();learnQ=null;renderHome()}else{b.dataset.c=1;b.textContent='Wirklich zurücksetzen? Nochmal klicken'}}
 }
 
@@ -343,8 +343,8 @@ function renderTest(){if(run)return renderRun();const v=$('#v-test');const {R,do
    ${nextOpen?`<button class="pri" id="rNext">Nächste offene Runde starten</button>`:''}</div>
   <div class="rgrid">${R.filter(r=>!S.rOnly||!(rst(r.i)&&rst(r.i).p)).map(r=>{const s=rst(r.i);const cls=s?(s.p?'ok':'tr'):'';
     const cs=[...new Set(r.ids.map(id=>BY[id].cs).filter(Boolean))];
-    return `<div class="rt ${cls}"><div class="rh"><b>Runde ${r.n}</b><span class="rs">${s?(s.p?'✓ bestanden':'zuletzt '+s.l+'/'+r.ids.length):'neu'}</span></div>
-     <div class="rm">${r.ids.length} Fragen${cs.length?' · Fallstudie: '+esc(cs.map(c=>CASEN[c]||c).join(', ')):''}${r.leg?' · veraltet':''}${s?`<br>Durchgänge ${s.n} · bestes Ergebnis ${s.b}/${r.ids.length}`:''}</div>
+    return `<div class="rt ${cls}"><div class="rh"><b>Runde ${r.n}</b><span class="rs">${s?(s.p?'✓ bestanden':'zuletzt '+Math.min(s.l,r.ids.length)+'/'+r.ids.length):'neu'}</span></div>
+     <div class="rm">${r.ids.length} Fragen${cs.length?' · Fallstudie: '+esc(cs.map(c=>CASEN[c]||c).join(', ')):''}${r.leg?' · veraltet':''}${s?`<br>Durchgänge ${s.n} · bestes Ergebnis ${Math.min(s.b,r.ids.length)}/${r.ids.length}`:''}</div>
      <div class="ra"><button class="pri" data-st="${r.i}">${s?'Erneut üben':'Starten'}</button>${s?`<button data-rs="${r.i}" title="Status dieser Runde zurücksetzen">Zurücksetzen</button>`:''}</div></div>`}).join('')||'<div class="empty">Alle Runden bestanden.</div>'}</div>`;
   if(nextOpen)$('#rNext').onclick=()=>startRun(nextOpen.i);
   $('#rOnly').onchange=e=>{S.rOnly=e.target.checked?1:0;save();renderTest()};
@@ -448,8 +448,10 @@ function renderInfo(){const v=$('#v-info');const cnt=k=>D.q.filter(k).length;con
   <tr><td>aus IT-Prüfungen (englische Version, neu übersetzt)</td><td class="r">${cnt(q=>q.src==='en')}</td></tr>
   <tr><td>aus dem Udemy-Praxistest (übersetzt)</td><td class="r">${cnt(q=>q.src==='pr')}</td></tr>
   <tr><td>davon Selbsteinschätzung / Laboraufgaben</td><td class="r">${cnt(q=>q.k==='self')} / ${cnt(q=>q.k==='lab')}</td></tr>
-  <tr><td>davon veraltet (alte Prüfung 70-533, standardmäßig ausgeblendet)</td><td class="r">${cnt(q=>q.leg)}</td></tr>
   </tbody></table>
+  ${D.removed?`<h2 style="margin-top:24px">Entfernt, weil nicht mehr prüfungsrelevant (${Object.values(D.removed).reduce((a,b)=>a+b,0)})</h2>
+  <p class="sync">Abgeglichen mit der offiziellen AZ-104-Themenliste (Stand 17.04.2026).</p>
+  <table class="hist"><tbody>${Object.entries(D.removed).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<tr><td>${esc(k)}</td><td class="r">${n}</td></tr>`).join('')}</tbody></table>`:''}
   <p class="sync">Doppelte Fragen (auch solche, die sich nur durch Firmennamen wie datacom.de / adatum.com unterscheiden) sind nur einmal enthalten. Fachbegriffe bleiben englisch.</p>
   <h2 style="margin-top:24px">Korrigierte Lösungen (${fixed.length})</h2>
   <p class="sync">Bei diesen Fragen war die Lösung in der Quelle nach unserer Prüfung falsch. Sie sind in der Frage mit „Lösung korrigiert“ markiert.</p>
