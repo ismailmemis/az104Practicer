@@ -192,6 +192,14 @@ async function flush(){if(!ref)return;if(saving){again=true;return}saving=true;
   catch(e){setSync('Online-Speichern nicht möglich – Fortschritt nur in diesem Browser gespeichert')}
   saving=false}
 function setSync(t){const el=$('#syncNote');if(el)el.textContent=t}
+// Runden-Neuordnung (Version 2): bisherigen Rundenstand auf die neuen 10er-Runden übertragen
+function migrateRounds(){if(!D.rv||(S.rv||1)>=D.rv)return false;
+  const old=S.rd||{};if(D.roundsPrev&&Object.keys(old).length){const P=new Set(),T=new Set();
+    Object.entries(old).forEach(([i,s])=>(D.roundsPrev[i]||[]).forEach(id=>{T.add(id);if(s&&s.p)P.add(id)}));
+    const nr={};D.rounds.forEach((ids,j)=>{const k=ids.filter(id=>P.has(id)).length;
+      if(ids.length&&k===ids.length)nr[j]={p:1,n:1,b:k,l:k,m:1};else if(ids.some(id=>T.has(id)))nr[j]={p:0,n:0,b:k,l:k,m:1}});
+    S.rdOld=old;S.rd=nr}
+  S.rv=D.rv;return true}
 async function loadProgress(){
   S=Object.assign(blank(),lsGet(user)||{});
   try{
@@ -201,10 +209,10 @@ async function loadProgress(){
         const snap=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j('timeout'),10000))]);
         const r=snap.exists?snap.data():null;
         if(r&&(r.ts||0)>(S.ts||0))S=Object.assign(blank(),JSON.parse(JSON.stringify(r)));
-        lsSet();setSync('Fortschritt online synchronisiert');return}
+        if(migrateRounds())save();lsSet();setSync('Fortschritt online synchronisiert');return}
     }
   }catch(e){}
-  ref=null;setSync('Fortschritt wird in diesem Browser gespeichert');
+  ref=null;if(migrateRounds())save();setSync('Fortschritt wird in diesem Browser gespeichert');
 }
 
 // ---------- Login ----------
@@ -343,8 +351,8 @@ function renderTest(){if(run)return renderRun();const v=$('#v-test');const {R,do
    ${nextOpen?`<button class="pri" id="rNext">Nächste offene Runde starten</button>`:''}</div>
   <div class="rgrid">${R.filter(r=>!S.rOnly||!(rst(r.i)&&rst(r.i).p)).map(r=>{const s=rst(r.i);const cls=s?(s.p?'ok':'tr'):'';
     const cs=[...new Set(r.ids.map(id=>BY[id].cs).filter(Boolean))];
-    return `<div class="rt ${cls}"><div class="rh"><b>Runde ${r.n}</b><span class="rs">${s?(s.p?'✓ bestanden':'zuletzt '+Math.min(s.l,r.ids.length)+'/'+r.ids.length):'neu'}</span></div>
-     <div class="rm">${r.ids.length} Fragen${cs.length?' · Fallstudie: '+esc(cs.map(c=>CASEN[c]||c).join(', ')):''}${r.leg?' · veraltet':''}${s?`<br>Durchgänge ${s.n} · bestes Ergebnis ${Math.min(s.b,r.ids.length)}/${r.ids.length}`:''}</div>
+    return `<div class="rt ${cls}"><div class="rh"><b>Runde ${r.n}</b><span class="rs">${s?(s.p?'✓ bestanden':s.m&&!s.n?'teilweise geübt':'zuletzt '+Math.min(s.l,r.ids.length)+'/'+r.ids.length):'neu'}</span></div>
+     <div class="rm">${r.ids.length} Fragen${cs.length?' · Fallstudie: '+esc(cs.map(c=>CASEN[c]||c).join(', ')):''}${r.leg?' · veraltet':''}${s?(s.m&&!s.n?`<br>${s.b} von ${r.ids.length} Fragen stammen aus bereits bestandenen Runden`:s.m&&s.p&&s.n===1&&s.b===r.ids.length&&!s.own?'<br>Aus bestandenen Runden übernommen':`<br>Durchgänge ${s.n} · bestes Ergebnis ${Math.min(s.b,r.ids.length)}/${r.ids.length}`):''}</div>
      <div class="ra"><button class="pri" data-st="${r.i}">${s?'Erneut üben':'Starten'}</button>${s?`<button data-rs="${r.i}" title="Status dieser Runde zurücksetzen">Zurücksetzen</button>`:''}</div></div>`}).join('')||'<div class="empty">Alle Runden bestanden.</div>'}</div>`;
   if(nextOpen)$('#rNext').onclick=()=>startRun(nextOpen.i);
   $('#rOnly').onchange=e=>{S.rOnly=e.target.checked?1:0;save();renderTest()};
@@ -364,7 +372,7 @@ function renderRun(){const v=$('#v-test');const r=run;const N=r.qs.length;
   v.appendChild(cd);
   $('#rAbort').onclick=()=>{const b=$('#rAbort');if(!b.dataset.c){b.dataset.c=1;b.textContent='Abbrechen? Nochmal klicken – zählt nicht als Durchgang';return}run=null;renderTest();window.scrollTo(0,0)}}
 function runResult(){const v=$('#v-test');const r=run;const N=r.qs.length,ok=N-r.bad.length,pass=!r.bad.length;
-  S.rd=S.rd||{};const s=S.rd[r.i]||{p:0,b:0,n:0,l:0};s.n++;s.l=ok;s.b=Math.max(s.b,ok);if(pass)s.p=1;S.rd[r.i]=s;save();
+  S.rd=S.rd||{};const s=S.rd[r.i]||{p:0,b:0,n:0,l:0};if(s.m&&!s.own){s.n=0;s.b=0}s.own=1;s.n++;s.l=ok;s.b=Math.max(s.b,ok);if(pass)s.p=1;S.rd[r.i]=s;save();
   const nx=stats().R.find(x=>x.i!==r.i&&!(rst(x.i)&&rst(x.i).p));run=null;
   v.innerHTML=`<h1>Runde ${r.i+1}: ${pass?'bestanden ✓':'nicht fehlerfrei'}</h1>
    <div class="hero"><div class="big"><div class="n">${ok}/${N}</div><div class="l">richtig in diesem Durchgang</div></div>
